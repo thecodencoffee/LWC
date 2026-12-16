@@ -1,0 +1,17 @@
+name: Linux build and regression tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - run: make clean && make test
+      - run: make install DESTDIR="$PWD/build/stage" PREFIX=/usr/local
+      - run: build/stage/usr/local/bin/lwc --version
+      - run: make uninstall DESTDIR="$PWD/build/stage" PREFIX=/usr/local

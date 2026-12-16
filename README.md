@@ -24,6 +24,6 @@ lwc launch example
 lwc uninstall example
 ```
 
-Only run trusted executables. Guest code runs with your Linux user permissions. LWC does not yet provide application isolation. Portable installation copies a PE file and does not execute Windows setup programs or resolve their dependencies.
+Only run trusted executables. Guest code runs with your Linux user permissions. Guest execution uses a separate child process for crash containment; this is not a security sandbox. LWC does not yet provide filesystem or network isolation. Portable installation copies a PE file and does not execute Windows setup programs or resolve their dependencies.
 
 MIT licensed.

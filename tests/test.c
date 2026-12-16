@@ -69,6 +69,16 @@ int main(void) {
     assert(run((char *const[]){"./build/lwc","run","build/fixture.exe",NULL},"Hello, LWC!\n")==42);
     Pe p={0}; assert(pe_read("build/fixture.exe",&p)&&pe_validate(&p));
     relocated(&p);
+    /* A deliberately invalid instruction must terminate only the guest. */
+    unsigned char saved[2];
+    uint32_t raw_offset;
+    memcpy(&raw_offset,p.bytes+p.section_table+20,4);
+    memcpy(saved,p.bytes+raw_offset,2);
+    p.bytes[raw_offset]=0x0f; p.bytes[raw_offset+1]=0x0b;
+    write_fixture("build/crash.exe",&p,p.length);
+    assert(run((char *const[]){"./build/lwc","run","build/crash.exe",NULL},NULL)==132);
+    memcpy(p.bytes+raw_offset,saved,2);
+
     write_fixture("build/truncated.exe",&p,64); rejected("build/truncated.exe");
     unsigned char original=p.bytes[0]; p.bytes[0]=0;
     write_fixture("build/bad.exe",&p,p.length); rejected("build/bad.exe"); p.bytes[0]=original;
